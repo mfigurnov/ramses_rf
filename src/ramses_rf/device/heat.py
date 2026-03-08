@@ -734,14 +734,14 @@ class OtbGateway(Actuator, HeatDemand):  # OTB (10): 3220 (22D9, others)
 
         # always send at least one of RQ|3EF0 or RQ|3220|00 (status)
         if self._gwy.config.use_native_ot != "never":
-            self._add_discovery_cmd(Command.get_opentherm_data(self.id, MsgId._00), 60)
+            self._add_discovery_cmd(Command.get_opentherm_data(self.id, MsgId._00), 300)  # was 60
 
         if self._gwy.config.use_native_ot != "always":
             self._add_discovery_cmd(
-                Command.from_attrs(RQ, self.id, Code._3EF0, PayloadT("00")), 60
+                Command.from_attrs(RQ, self.id, Code._3EF0, PayloadT("00")), 300  # was 60
             )
             self._add_discovery_cmd(  # NOTE: this code is a WIP
-                Command.from_attrs(RQ, self.id, Code._2401, PayloadT("00")), 60
+                Command.from_attrs(RQ, self.id, Code._2401, PayloadT("00")), 300  # was 60
             )
 
         for data_id in SCHEMA_DATA_IDS:  # From OT v2.2: version numbers
@@ -756,7 +756,7 @@ class OtbGateway(Actuator, HeatDemand):  # OTB (10): 3220 (22D9, others)
             if data_id == 0x00:
                 continue
             if cmd := which_cmd(self._gwy.config.use_native_ot, _to_msg_id(data_id)):
-                self._add_discovery_cmd(cmd, 300, delay=15)
+                self._add_discovery_cmd(cmd, 1800, delay=15)  # was 300
 
         if _DBG_EXTRA_OTB_DISCOVERY:  # TODO: these are WIP, but do vary in payload
             for code in (
@@ -1399,7 +1399,7 @@ class BdrSwitch(Actuator, RelayDemand):  # BDR (13):
         self._add_discovery_cmd(Command.get_tpi_params(self.id), 6 * 3600)  # params
         self._add_discovery_cmd(
             Command.from_attrs(RQ, self.id, Code._3EF1, PayloadT("00")),
-            60 if self._child_id in (F9, FA, FC) else 300,
+            300 if self._child_id in (F9, FA, FC) else 600,  # was 60/300
         )  # status
 
     @property
